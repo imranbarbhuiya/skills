@@ -70,14 +70,35 @@ Port these from a design that needed them; they are tested patterns, adapt names
 - A dog-leg needs flights of at least 3′ (a bay about 7′-6″ to 8′ wide) and about 11′ of length:
   landing (one flight width) + 8 treads × 10″, plus a starting landing (a lobby or corridor counts).
 - `STAIR_WELLS` already cuts the roof slab over the flights and landing.
-- Add a cabin over the well: walls 8′-6″ high on the roof, a door on the face where flight 2 arrives, a slab on top,
-  and put the water tank on it. In plan, draw its outline dashed on the structure sheet; in elevations, a plastered
-  box on the roof; in sections, its walls and slab where the cut crosses it. Leave a parapet gap where the cabin
-  wall replaces it. In walk mode, add the cabin walls to `buildNavBoxes` (in `src/three/navigation.ts`) as roof-level
-  boxes with a gap at the door, or the walker passes through them.
-- Something built under the stair (a utility or store under flight 2 and the landing): draw flight 2 and the landing
-  dashed in plan, because they are above the cut plane. Headroom under flight 2 drops from about 9′ at its top end
-  to the landing height minus the waist slab.
+- Add a cabin over the well: walls 8′-6″ high on the roof, a door on the face where flight 2 arrives, and a slab on
+  top. Put the overhead water tank on a dedicated 4–5′ RCC staging over a central/rear grid column near the wet shafts
+  (better front facade, shorter pipes, and less corner eccentricity in high seismic zones) — only put it on the cabin
+  when the stair is already central/rear. Optionally draw thin colour-coded roof supply lines hugging the parapet edges
+  to each vertical wet shaft so plumbing efficiency is easy to check in 3D. In plan, draw the cabin outline dashed on
+  the structure sheet; in elevations, a plastered box on the roof; in sections, its walls and slab where the cut
+  crosses it. Leave a parapet gap where the cabin wall replaces it. In walk mode, add the cabin walls (with a doorway
+  gap) and the tank staging footprint to `buildNavBoxes` (`src/three/navigation.ts`) as roof-level boxes.
+- Something built under the stair (a utility, store or WC under flight 2 and the landing — **ground floor only**, never
+  under an upper flight of a stacked stair): draw flight 2 and the landing dashed in plan, because they are above the
+  cut plane. Headroom under flight 2 drops from about 9′ at its top end to the landing height minus the waist slab. In
+  3D and `buildNavBoxes`, cap under-stair partition wall heights (`wallH` and `z1`) strictly below flight 2's sloped
+  soffit so they never poke through the steps or block someone climbing flight 2.
+
+### Multi-storey houses (G+1 / G+2)
+
+The starter example is single-storey, so extend these pieces when building two or more floors:
+
+- **Floor plans:** add a floor-selector subbar (`Ground floor`, `First floor`, …) on the Floor plan tab, with per-floor
+  `Model`s, schedules, areas and notes. When iterating floor-plan-first, keep older views working and show a clear amber
+  banner on unchanged tabs until the new layout is approved.
+- **3D layers and floor-peeling:** split meshes into per-level groups (`ground`, `groundFurn`, `groundLabels`, `first`,
+  `firstFurn`, `firstLabels`, `roof`). Cascade visibility toggles cleanly: hiding `First floor` hides `Roof`; showing
+  `Roof` turns `First floor` back on. Show per-floor CSS2D room labels when the layer above is peeled off, and add
+  top-down presets (`1st floor plan`, `Ground plan`).
+- **Stacked stairs and 3-level walk mode:** run the stair builder and `surfaceCandidates(x, y)` at every `zBase`
+  (`0`, `FLOOR`, …), keeping the slab opening (`STAIR_WELLS`) cut through every intermediate and roof slab. Track
+  `floorIdx` (`0 | 1 | 2`) in `LocationInfo` and `Place` so the "You are in" banner, `Go to` spots and minimap switch
+  automatically between Ground, First floor and Roof.
 
 ### Light well over a corridor or lobby
 
@@ -127,8 +148,12 @@ rooms' daylight reaches the corridor. Show it on the plan as a dashed blue line 
 Put the door at the high-u end of one room's door wall and the low-u end of the room opposite, so no two doors face
 each other.
 
-## Checking sheets for overflowing text
+## Checking sheets and walk paths
 
-`scripts/check-sheets.js` runs in the page (paste it into the browser tool's evaluate, or the devtools console). It
-lists every text element whose box runs outside its SVG's viewBox. Run it on each tab after a change. Rotated text
-gives the odd false positive; look at those by eye.
+- **Overflowing text:** `scripts/check-sheets.js` runs in the page (paste it into the browser tool's evaluate, or the
+  devtools console). It lists every text element whose box runs outside its SVG's viewBox. Run it on each tab after a
+  change. Rotated text gives the odd false positive; look at those by eye.
+- **Headless walk check:** `bun scripts/check-walk.ts <project-dir>` imports `src/three/navigation.ts` and `src/model.ts`
+  directly (zero browser needed) to verify that every "Go to" spot lands on its expected level, every stair climbs up
+  to the roof and back down (with phase 2 on and off), and roof parapets hold the walker. For multi-storey projects,
+  adapt the waypoints to climb through every floor (`0 → FLOOR → 2×FLOOR → back down`).

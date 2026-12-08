@@ -111,11 +111,12 @@ The output is a Vite + React + three.js project and one self-contained `dist/ind
 
 ```
 skills/house-concept/SKILL.md
-skills/house-concept/references/architecture.md    code map and recipes (inside stairs, light wells, spiral stairs)
+skills/house-concept/references/architecture.md    code map and recipes (multi-storey, inside stairs, light wells, spirals)
 skills/house-concept/references/design-rules.md    room, stair, climate, structure and site rules of thumb
 skills/house-concept/assets/starter/               the starter app (example design: a courtyard house)
 skills/house-concept/scripts/new-project.sh        copy the starter and install it
 skills/house-concept/scripts/check-sheets.js       find text that runs off an SVG sheet
+skills/house-concept/scripts/check-walk.ts         headless 3D walk, stair-climb and collision check
 skills/house-concept/examples/courtyard-house/     screenshots of the example
 skills/house-concept/agents/openai.yaml
 ```

@@ -1,6 +1,6 @@
 # skills
 
-Agent skills for cleaning up slop in application code, turning a rough brief into a plan folder, proving what a change breaks before it ships, and turning a family's house brief into a concept design.
+Agent skills for cleaning up slop in application code, turning a rough brief into a plan folder, proving what a change breaks before it ships, tracking down performance bottlenecks, and turning a family's house brief into a concept design.
 
 [![skills.sh](https://skills.sh/b/imranbarbhuiya/skills)](https://skills.sh/imranbarbhuiya/skills)
 
@@ -9,6 +9,7 @@ Agent skills for cleaning up slop in application code, turning a rough brief int
 | `unslop` | Rules for clean application code: no low-evidence types, special-case patches, hidden failures, over-engineering, duplication, tangled structure, dead leftovers, hardcoded theme values, string-matched URLs, or tests that cannot fail. | [`skills/unslop`](skills/unslop) |
 | `grill-to-plan` | Grills you round by round, writes a plan folder with a numbered decision log and one file per task, then orchestrates subagents through it when you say start. | [`skills/grill-to-plan`](skills/grill-to-plan) |
 | `blast-radius` | Finds what a change breaks outside its diff, across callers, contracts and repos, and proves the fact it is safe because of by running real code. | [`skills/blast-radius`](skills/blast-radius) |
+| `perf-hunt` | Traces slow operations, ranks bottlenecks by impact and checks whether a fix improves the whole flow. | [`skills/perf-hunt`](skills/perf-hunt) |
 | `house-concept` | Turns a house brief (a sketch, a plot size, a list of rooms) into a concept design app: plan, 3D walk-through, elevations, sections, site, structural grid brief and cost notes, from one design file, as a single HTML file. | [`skills/house-concept`](skills/house-concept) |
 
 ## Install
@@ -44,7 +45,7 @@ npx skills add https://github.com/imranbarbhuiya/skills
 npx skills add https://github.com/imranbarbhuiya/skills/tree/main/skills/unslop
 ```
 
-`unslop` and `blast-radius` are available for the agent to apply on its own: `unslop` while it writes and edits application code, `blast-radius` when you ask whether a change is safe and before it pushes a change to shared code, contracts, schemas, config or dependencies. `house-concept` and `grill-to-plan` are explicit-only (`disable-model-invocation: true`); invoke them by name.
+The agent can select `unslop` while editing application code, `blast-radius` when checking whether a change is safe or before pushing changes to shared code, contracts, schemas, config or dependencies, and `perf-hunt` when investigating performance. Invoke `house-concept` and `grill-to-plan` by name (`disable-model-invocation: true`).
 
 ## unslop
 
@@ -98,6 +99,14 @@ skills/blast-radius/agents/openai.yaml
 ```
 
 Inspired by the [`blast-radius`](https://github.com/cursor/plugins/blob/main/pstack/skills/blast-radius/SKILL.md) skill in Cursor's pstack.
+
+## perf-hunt
+
+[![perf-hunt](https://skills.sh/b/imranbarbhuiya/skills?label=perf-hunt)](https://skills.sh/imranbarbhuiya/skills/perf-hunt)
+
+Ask `/perf-hunt` why a screen takes so long to open, a query slows down as a table grows, or a test suite rebuilds the whole app. It follows one operation from start to finish, measures where the time goes and checks whether a change shifts the delay to the next action.
+
+The checklists cover [web delivery](skills/perf-hunt/references/web.md), [data and services](skills/perf-hunt/references/data.md), [mobile and rendering](skills/perf-hunt/references/rendering.md), and [builds, tests and tight loops](skills/perf-hunt/references/tooling.md).
 
 ## house-concept
 

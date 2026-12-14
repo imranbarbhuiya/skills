@@ -1,0 +1,4 @@
+interface:
+  display_name: "Performance Hunt"
+  short_description: "Trace slow paths and verify performance gains"
+  default_prompt: "Use $perf-hunt to find the biggest measured bottleneck in this flow and show how to verify the fix."

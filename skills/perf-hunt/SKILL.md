@@ -1,15 +1,19 @@
 ---
 name: perf-hunt
-description: Investigate slow user flows, high resource use, large bundles, or slow builds and tests. Use when asked to find performance wins, diagnose a regression, or optimize and verify a specific workload.
+description: Find performance bottlenecks, implement improvements, verify speed and correctness, and report measured results. Use for a performance pass across a project or to speed up a specific flow, reduce resource use or bundle size, or improve build and test times.
 ---
 
 # Performance hunt
 
-Start with one operation a person cares about. Name its start and finish precisely. A cold launch ends when the first useful screen accepts input. A search ends when the right results appear. A test run ends when the slowest required job finishes.
+Run the whole performance pass yourself. A bare `/perf-hunt` means choose the workloads, establish baselines, fix the biggest bottlenecks, verify the changes and report what improved. Keep going after the first finding or patch. Do not hand routine profiling, implementation or verification back to the user.
 
-For an audit, rank the findings and show how to reproduce them. When asked to fix the problem, implement the strongest supported change and measure again. Keep the investigation within the requested environment and permissions.
+Respect a narrower request. If the user asks only for an explanation, an audit or a plan, investigate and answer within that scope. Follow the project's instructions and existing permissions throughout.
 
-For a broad request like “find the biggest wins”, use existing timings, traffic and recent regressions to choose representative flows. If little telemetry exists, sample a cold open, a repeat open, a large list, a write followed by its visible update and a quiet interval. Look for a surprising count before reading every component. Narrow to the flow that best explains the cost.
+## Choose what to measure
+
+When the user names a flow, start there. Otherwise inspect the project, its entry points, benchmarks, existing timings and recent regressions. Pick representative workloads based on likely impact. In an app with little telemetry, sample a cold open, a repeat open, a large list, a write followed by its visible update and a quiet interval. For a library or build, use representative callers or tasks. Choose and run these checks yourself.
+
+Name the start and finish of each operation precisely. A cold launch ends when the first useful screen accepts input. A search ends when the right results appear. A test run ends when the slowest required job finishes.
 
 ## Find the expensive work
 
@@ -30,7 +34,16 @@ For a broad request like “find the biggest wins”, use existing timings, traf
 
 Use the rows as hypotheses. Pick the ones the trace supports. Look for later fixes and reversals in history before carrying an old technique forward.
 
-## Example investigation
+## Improve one bottleneck at a time
+
+1. Pick the highest-impact supported cause. Decide which metric should move and which behavior must stay the same. Use the project's existing harness or build a small reproducible probe. Run it on the original code before editing.
+2. Implement the smallest change that removes the cost at its source. Preserve the user's work and the product's behavior. Keep each experiment separable so you can discard a failed attempt without disturbing other edits.
+3. Run the affected tests and repeat the workload. Use the checks below to compare performance and correctness. If the change breaks behavior, shifts the cost elsewhere or gives no benefit beyond noise, refine it or remove your experiment and try the next supported approach.
+4. Reprofile after each retained fix. Continue through the remaining high-impact opportunities in scope. Stop when the requested target is met, further gains lack evidence or the next change requires a product decision or unavailable access. Run the original workloads again on the combined result.
+
+If a check fails to run, diagnose it, try another permitted way to measure the same thing and finish independent work. Keep unverified results separate from demonstrated gains. Clean up temporary instrumentation, fixtures and services you started.
+
+## Example
 
 A page needs a count and a list. With ten rows, the count endpoint makes twelve reads. With fifty rows, it makes fifty-two. Record the repeated query and walk back to the caller. If the count builds every card, share the list's visibility predicate and count eligible IDs directly. Compare the count against the unpaginated eligible set for a visitor, a blocked user and an owner. Check that joins do not count a row twice. Repeat both sizes and time the page. If the list still controls when the page appears, record the database saving and investigate the list next.
 
@@ -41,4 +54,8 @@ A page needs a count and a list. With ten rows, the count endpoint makes twelve 
 - Compare output and side effects on the same data. Include order, duplicates, pagination, permissions, account changes, failure and recovery. For motion, compare fixed timestamps and the actual transition with a late response. For tests, compare assertions and isolation.
 - Keep a cheap regression check that fails on the old behavior when practical. Examples include a bounded query count as a fixture grows, a route budget from a release build, a cold-start import probe or a hidden screen with zero active timers. Avoid exact stopwatch thresholds on noisy shared runners.
 
-Report the action, cause with evidence, change or recommendation, before and after with units, trade-off and remaining uncertainty. Label historical figures, estimates and untested ideas. If measurement is blocked, give the precise missing check and keep the outcome unquantified.
+## Report what changed
+
+Lead with the measured outcome for the whole workload. For each retained change, give the cause, files changed, before and after with units, test conditions and any trade-off. List the checks you ran and their results. Mention discarded experiments when they explain a decision. If nothing improved reliably, say so and explain what you ruled out.
+
+Separate measured results from estimates, historical figures and remaining leads. For any blocked verification, name the blocker and the exact missing check. Never claim a gain you could not verify.

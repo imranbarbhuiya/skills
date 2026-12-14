@@ -1,4 +1,4 @@
 interface:
   display_name: "Performance Hunt"
-  short_description: "Trace slow paths and verify performance gains"
-  default_prompt: "Use $perf-hunt to find the biggest measured bottleneck in this flow and show how to verify the fix."
+  short_description: "Find and fix bottlenecks, then verify and report gains"
+  default_prompt: "Use $perf-hunt to find this project's biggest performance bottlenecks, implement improvements, verify speed and correctness, and report before-and-after results."

@@ -106,6 +106,8 @@ Inspired by the [`blast-radius`](https://github.com/cursor/plugins/blob/main/pst
 
 Run `/perf-hunt` on its own for a project-wide performance pass, or name a flow to focus on. The agent chooses workloads, measures a baseline, implements fixes and reruns the workloads and tests. It drops changes that fail to help, checks the combined result and reports what improved, what stayed the same and any trade-offs.
 
+The pass runs in development and leaves a local diff for review. It does not commit, push, deploy or change live services. Publishing or deploying requires a separate explicit instruction.
+
 The checklists cover [web delivery](skills/perf-hunt/references/web.md), [data and services](skills/perf-hunt/references/data.md), [mobile and rendering](skills/perf-hunt/references/rendering.md), and [builds, tests and tight loops](skills/perf-hunt/references/tooling.md).
 
 ## house-concept

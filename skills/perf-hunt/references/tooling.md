@@ -2,6 +2,8 @@
 
 ## Builds and CI
 
+Edit build scripts and workflow definitions in the checkout. Validate the workflow syntax and run the affected build or test steps locally with isolated caches and temporary outputs. Use existing logs for runner comparisons. Report any scheduling or remote cache effects that local runs cannot establish.
+
 | Signal | What to change | How to prove it |
 | --- | --- | --- |
 | Tests build the whole product | Trace the task graph to the exact consumer of generated output. Scope that dependency to the consumer. Declare the files actually emitted and every input that affects them. Split volatile checks from deterministic ones. | Run from a clean tree, rerun warm, delete an output and change a transitive input. Verify restoration and invalidation. |

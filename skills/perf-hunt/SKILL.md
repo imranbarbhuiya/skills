@@ -1,6 +1,6 @@
 ---
 name: perf-hunt
-description: Find performance bottlenecks, implement improvements, verify speed and correctness, and report measured results. Use for a performance pass across a project or to speed up a specific flow, reduce resource use or bundle size, or improve build and test times.
+description: Find performance bottlenecks, implement improvements locally, verify speed and correctness in development, and report measured results. Use for a performance pass across a project or to speed up a specific flow, reduce resource use or bundle size, or improve build and test times.
 ---
 
 # Performance hunt
@@ -8,6 +8,13 @@ description: Find performance bottlenecks, implement improvements, verify speed 
 Run the whole performance pass yourself. A bare `/perf-hunt` means choose the workloads, establish baselines, fix the biggest bottlenecks, verify the changes and report what improved. Keep going after the first finding or patch. Do not hand routine profiling, implementation or verification back to the user.
 
 Respect a narrower request. If the user asks only for an explanation, an audit or a plan, investigate and answer within that scope. Follow the project's instructions and existing permissions throughout.
+
+## Work in development
+
+- Edit the local checkout and run the benchmarks and tests yourself. Use local or isolated development fixtures, test accounts and disposable data. A release build is useful for timing when it runs against these same development targets.
+- Before running a script, check what it calls, where it connects and whether it publishes anything. A local command can still point at production. If the target is unclear, use a local substitute or a recorded trace and state what it can prove. Keep working on the other checks.
+- Keep schema, application and build changes in the repository. Test migrations only on a disposable development database. Leave shared infrastructure, live data and production services untouched.
+- Finish with the local diff and a report. A performance pass alone never authorizes a commit, push, merge, remote workflow run, publication or deployment. Treat any such action as a separate task requiring explicit user direction.
 
 ## Choose what to measure
 
@@ -41,7 +48,7 @@ Use the rows as hypotheses. Pick the ones the trace supports. Look for later fix
 3. Run the affected tests and repeat the workload. Use the checks below to compare performance and correctness. If the change breaks behavior, shifts the cost elsewhere or gives no benefit beyond noise, refine it or remove your experiment and try the next supported approach.
 4. Reprofile after each retained fix. Continue through the remaining high-impact opportunities in scope. Stop when the requested target is met, further gains lack evidence or the next change requires a product decision or unavailable access. Run the original workloads again on the combined result.
 
-If a check fails to run, diagnose it, try another permitted way to measure the same thing and finish independent work. Keep unverified results separate from demonstrated gains. Clean up temporary instrumentation, fixtures and services you started.
+If a check fails to run, diagnose it, try another permitted way to measure the same thing and finish independent work. Keep unverified results separate from demonstrated gains. Remove temporary probes and fixtures you created and close only your own test processes.
 
 ## Example
 
@@ -58,4 +65,4 @@ A page needs a count and a list. With ten rows, the count endpoint makes twelve 
 
 Lead with the measured outcome for the whole workload. For each retained change, give the cause, files changed, before and after with units, test conditions and any trade-off. List the checks you ran and their results. Mention discarded experiments when they explain a decision. If nothing improved reliably, say so and explain what you ruled out.
 
-Separate measured results from estimates, historical figures and remaining leads. For any blocked verification, name the blocker and the exact missing check. Never claim a gain you could not verify.
+Name the development environment and distinguish real runs from simulations and test doubles. Separate measured results from estimates, historical figures and remaining leads. For any blocked verification, name the blocker and the exact missing check. Never claim a gain you could not verify.

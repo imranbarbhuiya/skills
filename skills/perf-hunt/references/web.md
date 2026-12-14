@@ -1,6 +1,6 @@
 # Web and delivery
 
-Record a fresh visitor, a signed-in reload and a second navigation in a production build. Keep the network initiator, priority, transferred size and start time alongside the performance trace. Capture the page after load too. Background downloads can dwarf the initial HTML.
+Run a release build locally with development endpoints and an isolated browser profile. Record a fresh visitor, a signed-in reload and a second navigation. Keep the network initiator, priority, transferred size and start time alongside the performance trace. Capture the page after load too. Background downloads can dwarf the initial HTML.
 
 ## First screen
 
@@ -24,7 +24,7 @@ Record a fresh visitor, a signed-in reload and a second navigation in a producti
 | Every read sends OPTIONS first | Identify the header that triggers it, including trace headers. Remove unused headers on eligible requests or use an existing same-origin gateway. Retain required credentials and scope. | Count preflights in a fresh browser. Check routing, cookie scope, cross-origin policy and tracing. |
 | Prefetch steals bandwidth or the first click feels slow | Warm frequent destinations after the current screen settles. Trigger less likely links on focus, hover or press. For a picker, warm the chunk when its trigger appears. | Measure unused bytes and time from click to usable destination. Include touch and keyboard users. |
 | A screen renders repeatedly without navigation | Separate router, prefetch and service-worker requests by initiator. Ignore duplicate history writes, sheet state and filter steps when maintaining an offline copy. Deduplicate by the true document identity and freshness. | Count renders for first visit, repeat visit, Back and filter changes. Test offline recovery and account switch. |
-| Install downloads the whole site | Precache the offline fallback and cache versioned resources as used. Make the worker script revalidate. | Inspect the worker the edge actually returns, its age and install traffic. Check upgrade from an old worker and offline navigation. |
+| Install downloads the whole site | Edit the app's service worker source to precache the offline fallback and cache versioned resources as used. Set revalidation headers for the worker script in the project's response configuration. | Inspect the local build's manifest, served script, cache headers and install traffic. Test upgrade from an old worker and offline navigation on the same local origin. Use recorded edge headers to identify differences. |
 | A stream or image loses its saving in transit | Precompress stable assets once. Pick the smallest accepted variant. For dynamic streams measure flush latency. Skip already compressed binaries. Persist expensive image derivatives across deploys where useful. | Check variant selection, cache keys, first token, total bytes and build time. Drop generated variants never served. |
 
 ## Interaction and background work
